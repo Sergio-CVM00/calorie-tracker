@@ -1,0 +1,19 @@
+[project]
+name = "calorie-tracker"
+version = "0.1.0"
+description = "A minimal write-capable MCP app for learning how ChatGPT web calls custom tools."
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "mcp[cli]>=1.12,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4,<10",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+pythonpath = ["."]
+testpaths = ["tests"]
