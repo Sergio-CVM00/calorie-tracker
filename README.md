@@ -1,4 +1,4 @@
-# Calorie Tracker
+![Calories Tracker — personal nutrition, durable data, chat first](docs/assets/calories-tracker-header.png)
 
 A small personal calorie and nutrition tracker operated through ordinary
 ChatGPT conversations, powered by MCP.
