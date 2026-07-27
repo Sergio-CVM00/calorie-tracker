@@ -87,6 +87,13 @@ See:
 - [Roadmap](docs/ROADMAP.md)
 - [Development guide](docs/DEVELOPMENT.md)
 - [Mini PC deployment](docs/DEPLOYMENT.md)
+- [ChatGPT usage and skill installation](docs/CHATGPT_USAGE.md)
+
+The reusable workflow skill lives at
+[`use-sergio-calories`](.agents/skills/use-sergio-calories/SKILL.md). It tells
+ChatGPT how to minimize tool calls, resolve nutrition evidence, correct
+quantities without replacing evidence, require deletion confirmation, and
+suggest meals from conversation-local fridge or pantry foods.
 
 ## Run locally
 

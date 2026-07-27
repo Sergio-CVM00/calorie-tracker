@@ -1,0 +1,4 @@
+interface:
+  display_name: "Use Sergio Calories"
+  short_description: "Track meals and macros safely via ChatGPT"
+  default_prompt: "Use $use-sergio-calories to review my daily nutrition status and help me decide what to eat next."
