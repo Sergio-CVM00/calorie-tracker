@@ -12,6 +12,57 @@ same durable data is visible in a small web dashboard.
 It is a **single-person, self-hosted project**, not a consumer app with a
 one-click signup.
 
+## Why not just create a ChatGPT Project?
+
+For many people, that is the best place to start.
+
+A [ChatGPT Project](https://help.openai.com/en/articles/10169521-projects-in-chatgpt)
+can keep related chats, uploaded files, and project instructions together. It
+has built-in memory and is available with free and paid ChatGPT plans. You can
+create one in a few minutes, paste your calorie target into its instructions,
+and tell ChatGPT what you ate.
+
+**If that already works for you, do not deploy this application.**
+
+This tracker exists for the point where “remember this for me” needs to become
+“store, calculate, and show this reliably.” A ChatGPT Project provides useful
+conversation context; Calories Tracker adds a small application and database
+behind the conversation.
+
+| | ChatGPT Project + instructions | Calories Tracker |
+| --- | --- | --- |
+| Setup | A few minutes | Usually 30–60 minutes with an agent and a prepared mini PC |
+| Food history | Kept as chats and project context | Stored as structured, dated database records |
+| Quantity corrections | Ask ChatGPT to reinterpret the conversation | Change 150 g to 200 g and recalculate from the saved per-100-g facts |
+| Daily totals | ChatGPT derives them from available context | The server calculates them from the saved entries |
+| Separate dashboard | No dedicated food diary view | Included |
+| Nutrition sources | You must keep the evidence clear in the chat | Source name, URL, and label facts are stored with the entry |
+| Across new chats | Depends on the project context ChatGPT uses | Reads the same database truth every time |
+| Maintenance | Almost none | You operate Docker, Supabase, Tailscale, and the mini PC |
+| Best fit | Trying the idea or keeping an informal diary | A dependable personal log used for weeks or months |
+
+### Choose the simple ChatGPT Project when
+
+- You are testing the habit for a few days.
+- You are happy to tell ChatGPT your current total again when needed.
+- Occasional manual checking or correction is acceptable.
+- You do not need a dashboard or a structured history.
+- Zero setup matters more than automation.
+
+### Choose Calories Tracker when
+
+- You want the log to survive independently of any particular chat.
+- Exact quantity edits and repeatable macro calculations matter.
+- You want ChatGPT and a web dashboard to show the same records.
+- You want every food entry tied to an attributable label or nutrition source.
+- You prefer narrow actions, explicit deletion confirmation, and owner-only
+  database access over relying on instructions alone.
+
+The trade-off is real: this repository gives you more control and reliability,
+but also gives you a small service to maintain. It is an upgrade path for
+people who have outgrown a prompt, not a requirement for tracking calories
+with ChatGPT.
+
 ## 1. What do I need?
 
 | Requirement | Why |
