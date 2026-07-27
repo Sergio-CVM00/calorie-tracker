@@ -4,6 +4,18 @@ The target host is a Pop!_OS 24.04 mini PC with Docker Engine, Docker Compose,
 and Tailscale already installed. The repository is cloned at
 `~/calorie-tracker`.
 
+## Verified host
+
+The local-only deployment was verified on 27 July 2026:
+
+- image `calorie-tracker:local` built successfully
+- container `calorie-tracker-app-1` started successfully
+- Docker health status was `healthy`
+- `GET http://127.0.0.1:8000/health` returned HTTP 200
+- response was `{"status":"ok","storage":"memory"}`
+
+No Funnel or public application route was enabled.
+
 ## Current safety boundary
 
 The current server is still an in-memory, unauthenticated proof of concept.

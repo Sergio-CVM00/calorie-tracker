@@ -22,6 +22,10 @@ ChatGPT
 The verified conversation logged a 350 kcal sandwich, added a 105 kcal banana,
 and correctly returned a total of 455 kcal.
 
+On 27 July 2026, the Docker deployment was also verified on the target Pop!_OS
+mini PC. The container started successfully, reported healthy, and returned
+HTTP 200 from its loopback-only `/health` endpoint.
+
 ## Current status
 
 Phase 1 is complete:
@@ -32,7 +36,8 @@ Phase 1 is complete:
 - Entries can be created, read, and cleared.
 - Destructive and read-only actions advertise accurate MCP safety annotations.
 - Unit tests and MCP Inspector validation pass.
-- A hardened, loopback-only Docker Compose bundle is ready for the mini PC.
+- The hardened, loopback-only Docker Compose bundle runs successfully on the
+  target mini PC.
 
 The current data store is deliberately in memory. Restarting the server deletes
 the log. The temporary tunnel has no authentication and is for fake test data
