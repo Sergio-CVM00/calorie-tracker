@@ -21,19 +21,22 @@ Exit condition: ChatGPT can log and retrieve fake entries end to end.
 
 Build:
 
-- SQLite schema and migrations
+- Supabase Postgres schema and migrations
+- owner authentication and authorization
 - one stored nutrition goal
 - durable food entries
 - create, read, update, and delete services
 - `get_daily_status`
-- simple server-rendered daily dashboard
-- integration tests across MCP, services, and SQLite
+- server-rendered daily dashboard with quantity editing
+- Docker Compose deployment on the Pop!_OS mini PC
+- stable Tailscale Funnel endpoint after OAuth is verified
+- integration tests across MCP, services, and Postgres repositories
 
 Do not add external nutrition lookup yet. Accept explicit label values and store
 their provenance.
 
-Exit condition: entries and goals survive restarts and can be reviewed in a
-browser.
+Exit condition: authenticated entries and goals survive restarts, can be
+corrected in a browser, and are privately usable through ordinary ChatGPT.
 
 ## Phase 3 — Attributable nutrition resolution
 
@@ -49,12 +52,10 @@ Build:
 Exit condition: a named product can be resolved to an attributable serving and
 logged without relying on model memory.
 
-## Phase 4 — Private stable deployment
+## Phase 4 — Operational hardening
 
 Build:
 
-- stable HTTPS endpoint
-- authentication or upstream access control
 - backups
 - basic request/error logs without sensitive payloads
 - deployment and rollback documentation
@@ -67,8 +68,6 @@ and temporary tunnel running.
 Possible work:
 
 - multiple users and per-user data isolation
-- OAuth
-- PostgreSQL
 - richer dashboard
 - public plugin submission
 

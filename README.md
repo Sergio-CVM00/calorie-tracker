@@ -32,6 +32,7 @@ Phase 1 is complete:
 - Entries can be created, read, and cleared.
 - Destructive and read-only actions advertise accurate MCP safety annotations.
 - Unit tests and MCP Inspector validation pass.
+- A hardened, loopback-only Docker Compose bundle is ready for the mini PC.
 
 The current data store is deliberately in memory. Restarting the server deletes
 the log. The temporary tunnel has no authentication and is for fake test data
@@ -48,8 +49,7 @@ The intended personal product should let a user:
 5. Resolve nutritional values from attributable sources such as FatSecret or a
    real product label, including Mercadona labels.
 
-These requirements are being refined through a design interview. Open decisions
-are recorded in [the product brief](docs/PRODUCT.md).
+The MVP decisions are recorded in [the decision log](docs/DECISIONS.md).
 
 ## Keep the architecture small
 
@@ -57,7 +57,7 @@ The recommended MVP is one deployable Python application:
 
 ```text
 ChatGPT MCP tools ─┐
-                   ├─> application services -> SQLite
+                   ├─> application services -> Supabase Postgres
 Simple web pages ──┘             |
                                  └-> nutrition-source adapters
 ```
@@ -68,9 +68,11 @@ do not implement calorie logic separately.
 See:
 
 - [Product brief](docs/PRODUCT.md)
+- [Accepted decisions](docs/DECISIONS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Development guide](docs/DEVELOPMENT.md)
+- [Mini PC deployment](docs/DEPLOYMENT.md)
 
 ## Run the proof of concept
 
@@ -105,6 +107,20 @@ npx -y @modelcontextprotocol/inspector@latest
 ```
 
 Choose `Streamable HTTP` and connect to `http://localhost:8000/mcp`.
+
+## Run with Docker
+
+The deployment bundle exposes the POC only on the host's loopback interface:
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+curl http://127.0.0.1:8000/health
+```
+
+Do not enable the public Tailscale Funnel yet. The current application has no
+authentication and loses its in-memory log when restarted. See the
+[deployment guide](docs/DEPLOYMENT.md).
 
 For the complete temporary-tunnel and ChatGPT developer-mode procedure, see the
 [development guide](docs/DEVELOPMENT.md).

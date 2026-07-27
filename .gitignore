@@ -1,6 +1,7 @@
 .DS_Store
-.pytest_cache/
+.env
 .python-version
 .venv/
 __pycache__/
+.pytest_cache/
 *.py[cod]

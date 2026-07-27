@@ -2,17 +2,18 @@
 
 ## Recommendation
 
-Build a modular monolith: one Python application, one SQLite database, one
-deployment, and two interfaces.
+Build a modular monolith: one Python application, one Supabase Postgres
+database, one deployment, and two interfaces.
 
 ```text
-                         ┌──────────────────────┐
-ChatGPT ── MCP tools ───>│                      │
-                         │ Application services │──> SQLite
-Browser ── HTML routes ─>│                      │
-                         └──────────┬───────────┘
-                                    │
-                         Nutrition source adapters
+ChatGPT ── HTTPS MCP ─┐
+                      │    Tailscale Funnel
+Browser ── HTTPS UI ──┴───────────┬───────────────┐
+                                  │ Docker        │
+                                  │ Python app    │──> Supabase Postgres
+                                  └──────┬────────┘
+                                         │
+                              Nutrition source adapters
 ```
 
 This keeps deployment and debugging simple while preserving boundaries that can
@@ -51,9 +52,9 @@ Both MCP tools and web routes call these services.
 
 ### Storage
 
-Implements repositories for goals and food entries. Start with SQLite and normal
-SQL migrations. Do not add PostgreSQL until deployment or concurrency requires
-it.
+Repository interfaces isolate the domain from Supabase Postgres. Use ordinary
+SQL migrations and test the application services against a repository test
+double. Local in-memory storage remains useful only for the fake-data POC.
 
 ### Nutrition sources
 
@@ -103,9 +104,9 @@ show:
 - macro progress
 - food entries and totals
 - source links
+- controls for editing logged quantity with server-side recalculation
 
-Add small POST forms for corrections only when read-only review is proven
-useful. A separate frontend build is not justified for the MVP.
+A separate frontend build is not justified for the MVP.
 
 ## ChatGPT skills versus MCP tools
 
@@ -139,7 +140,7 @@ calorie_tracker/
 ├── services.py
 ├── repositories.py
 ├── storage/
-│   └── sqlite.py
+│   └── supabase.py
 ├── nutrition/
 │   ├── base.py
 │   ├── fatsecret.py
@@ -156,10 +157,10 @@ a demand for empty abstractions.
 
 ## Security progression
 
-1. Local fake-data POC: no authentication, temporary tunnel.
-2. Single-user private deployment: access secret or upstream access control.
-3. Multi-user product: OAuth, per-user database ownership, authorization on
+1. Local fake-data POC: no authentication and no stable public endpoint.
+2. Single-owner deployment: OAuth, owner-scoped records, and authorization on
    every service call.
+3. Any future multi-user product: registration and explicit tenant isolation.
 
 Authentication should arrive before real personal nutrition data is exposed to
 a stable public endpoint.

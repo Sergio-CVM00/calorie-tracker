@@ -7,6 +7,8 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 
 public_host = os.getenv("MCP_PUBLIC_HOST")
@@ -38,6 +40,12 @@ mcp = FastMCP(
 
 # Deliberately temporary: restarting the server clears every entry.
 entries: list[dict[str, Any]] = []
+
+
+@mcp.custom_route("/health", methods=["GET"], include_in_schema=False)
+async def health_check(_: Request) -> JSONResponse:
+    """Report process health without exposing diary contents."""
+    return JSONResponse({"status": "ok", "storage": "memory"})
 
 
 def _total_calories() -> float:

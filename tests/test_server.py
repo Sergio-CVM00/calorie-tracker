@@ -1,4 +1,5 @@
 import pytest
+from starlette.testclient import TestClient
 
 import server
 
@@ -44,3 +45,13 @@ def test_clear_requires_confirmation():
         "deleted_count": 1,
     }
     assert server.get_food_log()["entries"] == []
+
+
+def test_health_check_does_not_expose_entries():
+    server.log_food("Banana", 105)
+
+    with TestClient(server.mcp.streamable_http_app()) as client:
+        response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "storage": "memory"}

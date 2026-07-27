@@ -63,8 +63,8 @@ and macro progress.
    retrieval time, serving basis, and resolved product identity.
 3. **Ambiguity is visible.** The system asks when product or portion selection
    materially changes the result.
-4. **One-person MVP first.** Avoid authentication and multi-tenancy until stable
-   hosting requires them.
+4. **One-person MVP first.** Authenticate one owner without building
+   registration, teams, or other multi-user product features.
 5. **One application, multiple interfaces.** MCP and web pages call the same
    application services.
 6. **Suggestions do not silently write.** Meal advice is read-only; logging is a
@@ -75,10 +75,10 @@ and macro progress.
 Proposed MVP capabilities:
 
 - Store one active daily calorie/macro goal.
-- Store durable food entries in SQLite.
+- Store durable food entries in Supabase Postgres.
 - Read a day’s totals and remaining budget.
 - Create, update, and delete entries through MCP.
-- Show today’s state in a server-rendered web page.
+- Show today’s state in a server-rendered web page with quantity editing.
 - Record manually supplied label values with source attribution.
 - Add one nutrition provider adapter after the storage workflow is stable.
 
@@ -91,18 +91,9 @@ Proposed MVP capabilities:
 - Microservices, background queues, event buses, or a separate analytics store.
 - Letting model-generated nutritional guesses become authoritative records.
 
-## Open decisions for the design interview
+## Accepted decisions
 
-These are deliberately unresolved:
-
-1. Is the “objective” an explicit set of daily numeric targets, or should the
-   product calculate targets from weight, activity, and desired rate of change?
-2. Which macros are mandatory in the first useful version?
-3. How should day boundaries, timezone, and meals spanning midnight behave?
-4. What is the minimum confirmation flow for ambiguous food and portion matches?
-5. Should FatSecret be integrated through an API, licensed dataset, or
-   attributable web result?
-6. Are Mercadona product labels captured manually first or automatically
-   extracted?
-7. Is the first web interface read-only, or must it support editing immediately?
-8. When does this become multi-user, and therefore require authentication?
+The detailed outcomes of the design interview are maintained in
+[DECISIONS.md](DECISIONS.md). The remaining implementation research concerns
+the exact FatSecret integration route, first label-capture workflow, and OAuth
+provider configuration.

@@ -12,6 +12,13 @@ uv sync
 uv run pytest
 ```
 
+When `uv.lock` changes, regenerate the production container requirements:
+
+```bash
+uv export --locked --no-dev --no-emit-project \
+  --format requirements-txt --output-file requirements.lock
+```
+
 ## Run locally
 
 ```bash
