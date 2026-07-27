@@ -55,3 +55,8 @@ def test_health_check_does_not_expose_entries():
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "storage": "memory"}
+
+
+def test_local_server_binds_to_loopback_by_default():
+    assert server.bind_host == "127.0.0.1"
+    assert server.mcp.settings.host == "127.0.0.1"

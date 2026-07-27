@@ -12,12 +12,14 @@ from starlette.responses import JSONResponse
 
 
 public_host = os.getenv("MCP_PUBLIC_HOST")
+bind_host = os.getenv("MCP_BIND_HOST", "127.0.0.1")
 allowed_hosts = ["127.0.0.1:*", "localhost:*", "[::1]:*"]
 if public_host:
     allowed_hosts.append(public_host)
 
 mcp = FastMCP(
     "Sergio Calories POC",
+    host=bind_host,
     instructions=(
         "Use these tools only for Sergio's temporary calorie diary. "
         "Never invent calories: log_food requires a value supplied by Sergio. "
