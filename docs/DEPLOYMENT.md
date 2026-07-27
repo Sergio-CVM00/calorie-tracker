@@ -16,6 +16,28 @@ The local-only deployment was verified on 27 July 2026:
 
 No Funnel or public application route was enabled.
 
+## Supabase foundation
+
+The existing `calories-diary` Supabase project was restored and configured on
+27 July 2026. It remains on the free plan.
+
+The migration at
+`supabase/migrations/20260727060000_initial_schema.sql` was applied successfully.
+It creates:
+
+- `nutrition_goals`, including calorie and optional macro targets
+- `food_entries`, including quantities, recalculated totals, and source
+  attribution
+- `updated_at` triggers
+- owner-only row level security policies on both tables
+
+A read-only post-migration check confirmed that both tables have row level
+security enabled and exactly one owner policy each. No API secret is stored in
+Git.
+
+The Docker application still reports `"storage":"memory"` until the Supabase
+repository and authentication flow are implemented.
+
 ## Current safety boundary
 
 The current server is still an in-memory, unauthenticated proof of concept.

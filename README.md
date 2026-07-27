@@ -26,6 +26,10 @@ On 27 July 2026, the Docker deployment was also verified on the target Pop!_OS
 mini PC. The container started successfully, reported healthy, and returned
 HTTP 200 from its loopback-only `/health` endpoint.
 
+The Supabase foundation is also live on the free plan. The initial schema
+creates durable `nutrition_goals` and `food_entries` tables with owner-only row
+level security. The running POC does not use those tables yet.
+
 ## Current status
 
 Phase 1 is complete:
@@ -38,10 +42,13 @@ Phase 1 is complete:
 - Unit tests and MCP Inspector validation pass.
 - The hardened, loopback-only Docker Compose bundle runs successfully on the
   target mini PC.
+- The initial Supabase schema is applied and versioned under
+  `supabase/migrations/`.
 
-The current data store is deliberately in memory. Restarting the server deletes
-the log. The temporary tunnel has no authentication and is for fake test data
-only.
+The current application data store is deliberately in memory. Restarting the
+server deletes the log because application integration with Supabase is the
+next implementation step. The temporary tunnel has no authentication and is
+for fake test data only.
 
 ## Product direction
 
