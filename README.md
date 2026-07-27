@@ -3,6 +3,108 @@
 A small personal calorie and nutrition tracker operated through ordinary
 ChatGPT conversations, powered by MCP.
 
+## The short version
+
+This project lets you log food, correct quantities, inspect calories and
+macros, and ask what you can eat next from a normal ChatGPT conversation. The
+same durable data is visible in a small web dashboard.
+
+It is a **single-person, self-hosted project**, not a consumer app with a
+one-click signup.
+
+## 1. What do I need?
+
+| Requirement | Why |
+| --- | --- |
+| An eligible ChatGPT web workspace | Full MCP write actions currently require ChatGPT Business or Enterprise/Edu. Pro currently supports read/fetch MCP connections, but not this app's complete logging workflow. |
+| A small computer that can stay on | A Linux mini PC, home server, or VPS runs the Docker container. This project was verified on Pop!_OS with a 16 GB mini PC; the application itself is lightweight. |
+| A Supabase account | Stores goals and food entries in Postgres and provides the owner's OAuth login. |
+| A Tailscale account | Gives the home-hosted server a stable HTTPS endpoint without buying a domain. |
+| Docker Engine and Docker Compose | Runs the application reproducibly. |
+| A coding agent with terminal access | Recommended for the fastest setup. Codex, Claude Code, Hermes, or a similar agent can follow the repository instructions. |
+| About 10–20 minutes of your attention | You must sign in to accounts, approve OAuth access, and occasionally enter `sudo` locally. Do not give account passwords to the agent. |
+
+You do **not** need an OpenAI API key. ChatGPT calls the MCP app through your
+existing ChatGPT account.
+
+## 2. Is it free?
+
+**It can have zero additional monthly hosting cost if you already own the
+computer and already have an eligible ChatGPT plan. It is not universally
+free.**
+
+| Component | Personal MVP cost |
+| --- | --- |
+| This repository | Free and open source under MIT |
+| Supabase | Free plan is enough for a small personal diary; currently includes two active projects and 500 MB per database. Idle free projects may pause. |
+| Tailscale | Personal plan is currently $0 for non-commercial home use. |
+| Docker Engine | Free/open source on the Linux mini PC |
+| Domain or VPS | Not required when using the mini PC and Tailscale Funnel |
+| OpenAI API usage | None |
+| ChatGPT | Requires your existing eligible subscription/workspace for the complete read/write experience |
+| Hardware and electricity | Not included; the mini PC must remain powered and online |
+
+Free-tier limits and ChatGPT availability can change. Check the current
+[Supabase pricing](https://supabase.com/pricing),
+[Tailscale Personal plan](https://tailscale.com/pricing), and
+[ChatGPT MCP availability](https://help.openai.com/en/articles/12584461-developer-mode-and-full-mcp-apps-in-chatgpt-beta)
+before starting.
+
+## 3. How long does agent-assisted setup take?
+
+These are practical estimates, not guarantees:
+
+| Starting point | Expected elapsed time |
+| --- | --- |
+| Linux host already has Docker and Tailscale | About **30–60 minutes** |
+| Clean Linux host plus new Supabase/Tailscale configuration | About **1–2 hours** |
+| Manual setup without an agent | Usually **2–4 hours** |
+| OAuth, DNS, plan access, or home-network troubleshooting | Allow additional time |
+
+The repository is already built and tested, so the agent is configuring and
+verifying it—not developing the application again.
+
+### What the agent does
+
+1. Audits the host without changing existing services.
+2. Clones this repository and runs the test suite.
+3. Creates or configures the Supabase project and applies the migrations.
+4. Generates local secrets and writes the ignored `.env` file on the host.
+5. Builds and starts the Docker container.
+6. Exposes only the loopback service through Tailscale Funnel.
+7. Helps create the OAuth-enabled ChatGPT app.
+8. Runs a real test: write data, restart the container, read it through
+   ChatGPT, and confirm the dashboard shows the same result.
+
+### What you still do
+
+- Sign in to Supabase, Tailscale, GitHub, and ChatGPT.
+- Approve the ChatGPT OAuth connection.
+- Enter `sudo` on the mini PC when Tailscale requires it.
+- Review any action that could replace an existing route or expose a service.
+
+### Prompt to give your coding agent
+
+```text
+Set up Calories Tracker from this repository for one personal owner.
+
+Follow docs/DEPLOYMENT.md. First perform a read-only readiness audit. Preserve
+all existing Tailscale Serve routes and use port 10000 for this app. Use the
+Supabase free plan, the publishable key only, owner-only RLS, Docker Compose,
+and Supabase OAuth. Never ask me to paste passwords or secret keys into chat.
+Pause when I must sign in, approve OAuth, or enter sudo.
+
+Do not declare success from unit tests alone. Verify a real food entry survives
+a container restart, confirm anonymous Supabase access cannot read it, open the
+dashboard, and make one real ChatGPT web request through the connected app.
+Document the final URLs and commit any repository documentation changes.
+```
+
+For exact commands and security checks, continue with the
+[mini PC deployment guide](docs/DEPLOYMENT.md).
+
+## What is already proven?
+
 The project began as a proof of concept to answer one question:
 
 > Can ChatGPT discover a private MCP tool, call it from natural language,
@@ -95,7 +197,7 @@ ChatGPT how to minimize tool calls, resolve nutrition evidence, correct
 quantities without replacing evidence, require deletion confirmation, and
 suggest meals from conversation-local fridge or pantry foods.
 
-## Run locally
+## For developers: run locally
 
 Requirements:
 
