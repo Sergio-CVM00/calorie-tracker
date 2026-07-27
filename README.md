@@ -26,9 +26,11 @@ On 27 July 2026, the Docker deployment was also verified on the target Pop!_OS
 mini PC. The container started successfully, reported healthy, and returned
 HTTP 200 from its loopback-only `/health` endpoint.
 
-The Supabase foundation is also live on the free plan. The initial schema
-creates durable `nutrition_goals` and `food_entries` tables with owner-only row
-level security. The running POC does not use those tables yet.
+The Supabase foundation is also live on the free plan. Phase 2 now includes the
+owner-scoped domain and repository code, exact quantity recalculation, OAuth
+token verification, a server-rendered dashboard, and an explicit OAuth consent
+screen. The additive Phase 2 migration and production security settings still
+need to be applied before switching the mini PC from memory mode.
 
 ## Current status
 
@@ -45,10 +47,10 @@ Phase 1 is complete:
 - The initial Supabase schema is applied and versioned under
   `supabase/migrations/`.
 
-The current application data store is deliberately in memory. Restarting the
-server deletes the log because application integration with Supabase is the
-next implementation step. The temporary tunnel has no authentication and is
-for fake test data only.
+The deployed mini-PC process still deliberately uses memory mode. Restarting
+that process deletes its fake test log. The code fails closed when Supabase mode
+is selected without a complete owner, HTTPS, and encrypted-session
+configuration.
 
 ## Product direction
 
@@ -130,9 +132,9 @@ docker compose up --build -d
 curl http://127.0.0.1:8000/health
 ```
 
-Do not enable the public Tailscale Funnel yet. The current application has no
-authentication and loses its in-memory log when restarted. See the
-[deployment guide](docs/DEPLOYMENT.md).
+Do not enable the public Tailscale Funnel while the deployed process still uses
+memory mode. Apply and verify the Phase 2 security checklist in the
+[deployment guide](docs/DEPLOYMENT.md) first.
 
 For the complete temporary-tunnel and ChatGPT developer-mode procedure, see the
 [development guide](docs/DEVELOPMENT.md).

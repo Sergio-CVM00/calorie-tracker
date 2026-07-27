@@ -27,6 +27,24 @@ uv run python server.py
 
 The MCP endpoint is `http://localhost:8000/mcp`.
 
+Memory mode is the default and must contain fake data only. Durable mode
+requires every variable documented in `.env.example`; it refuses partial
+configuration.
+
+## Phase 2 tools
+
+- `set_nutrition_goal`
+- `get_nutrition_goal`
+- `log_manual_label_food`
+- `get_daily_status`
+- `list_food_entries`
+- `update_food_entry_quantity`
+- `delete_food_entry`
+
+The owner ID never appears in a tool schema. It comes only from the remotely
+verified Supabase token. Food source facts and per-basis nutrition are immutable;
+quantity changes recalculate stored totals to three decimal places.
+
 ## Validate with MCP Inspector
 
 ```bash

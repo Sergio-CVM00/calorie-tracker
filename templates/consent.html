@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Authorize Calorie Tracker</title>
+    <link rel="stylesheet" href="/static/dashboard.css">
+  </head>
+  <body class="auth-page">
+    <main class="card">
+      <p class="eyebrow">Calorie Tracker</p>
+      <h1>Authorize ${client_name}?</h1>
+      <p>This client is requesting: <strong>${scope}</strong></p>
+      <form action="/oauth/consent" method="post">
+        <input type="hidden" name="authorization_id" value="${authorization_id}">
+        <input type="hidden" name="csrf_token" value="${csrf_token}">
+        <button name="decision" value="approve" type="submit">Allow access</button>
+        <button class="secondary" name="decision" value="deny" type="submit">Deny</button>
+      </form>
+    </main>
+  </body>
+</html>

@@ -19,7 +19,7 @@ Exit condition: ChatGPT can log and retrieve fake entries end to end.
 
 ## Phase 2 — Durable personal tracker
 
-Build:
+Implemented in the repository:
 
 - Supabase Postgres schema and migrations
 - owner authentication and authorization
@@ -29,8 +29,18 @@ Build:
 - `get_daily_status`
 - server-rendered daily dashboard with quantity editing
 - Docker Compose deployment on the Pop!_OS mini PC
-- stable Tailscale Funnel endpoint after OAuth is verified
-- integration tests across MCP, services, and Postgres repositories
+- unit and HTTP-boundary tests across MCP, services, auth, dashboard, and the
+  PostgREST repository
+
+Remaining deployment acceptance:
+
+- apply the additive Phase 2 migration
+- create and lock down the one owner Auth account
+- enable and verify Supabase OAuth 2.1 with explicit consent
+- run real Postgres/RLS integration checks
+- switch the mini PC to Supabase mode
+- enable the stable Tailscale Funnel endpoint
+- verify browser correction and restart durability end to end
 
 Do not add external nutrition lookup yet. Accept explicit label values and store
 their provenance.

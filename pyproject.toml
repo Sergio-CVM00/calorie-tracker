@@ -5,6 +5,8 @@ description = "A minimal write-capable MCP app for learning how ChatGPT web call
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 dependencies = [
+    "cryptography>=49,<50",
+    "httpx>=0.28,<1",
     "mcp[cli]>=1.12,<2",
     "starlette>=1,<2",
 ]

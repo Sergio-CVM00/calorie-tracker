@@ -11,6 +11,9 @@ RUN python -m pip install --no-cache-dir --require-hashes \
     --requirement requirements.lock
 
 COPY server.py ./
+COPY calorie_tracker ./calorie_tracker
+COPY templates ./templates
+COPY static ./static
 
 RUN groupadd --system app \
     && useradd --system --gid app --home-dir /app app \

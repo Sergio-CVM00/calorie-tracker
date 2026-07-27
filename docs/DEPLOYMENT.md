@@ -35,15 +35,18 @@ A read-only post-migration check confirmed that both tables have row level
 security enabled and exactly one owner policy each. No API secret is stored in
 Git.
 
-The Docker application still reports `"storage":"memory"` until the Supabase
-repository and authentication flow are implemented.
+The repository now contains the Phase 2 application, repository, dashboard, and
+OAuth code plus the additive migration at
+`supabase/migrations/20260727070000_phase2_food_entries_integrity.sql`. The
+running mini-PC container still reports `"storage":"memory"` until that
+migration and the settings below are applied and verified.
 
 ## Current safety boundary
 
-The current server is still an in-memory, unauthenticated proof of concept.
-Running it locally in Docker is safe for fake data. Do **not** enable Funnel or
-connect a stable public URL until Supabase persistence and OAuth have been
-implemented and verified.
+Memory mode is an unauthenticated proof of concept. Supabase mode fails at
+startup unless all owner, HTTPS, and encrypted-session settings exist. Do
+**not** enable Funnel until the migration, owner login, OAuth server, and RLS
+checks have all passed.
 
 The mini PC already uses Tailscale Serve on ports 443 and 8443. Do not replace,
 reset, or modify those routes for this project.
@@ -98,16 +101,45 @@ docker compose ps
 Never store `.env` in Git. It is ignored by both Git and the Docker build
 context.
 
-## Future authenticated Funnel
+## Configure durable owner mode
+
+Create exactly one Supabase Auth user for the owner, disable new signups, enable
+the Supabase OAuth 2.1 server with dynamic client registration, and set its
+authorization path to `/oauth/consent`. Use the stable Funnel origin as the
+Supabase Site URL.
+
+Generate the cookie-encryption key locally:
+
+```bash
+uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Configure the mini PC's ignored `.env`:
+
+```dotenv
+TRACKER_STORAGE=supabase
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+APP_OWNER_ID=<the auth.users UUID>
+APP_SESSION_ENCRYPTION_KEY=<generated Fernet key>
+APP_PUBLIC_ORIGIN=https://pop-os.<tailnet>.ts.net:10000
+MCP_PUBLIC_HOST=pop-os.<tailnet>.ts.net:10000
+```
+
+Never use a Supabase secret or service-role key. The app forwards the verified
+owner's normal access token so row-level security remains authoritative.
+
+## Authenticated Funnel
 
 Tailscale Funnel provides public HTTPS and supports only ports 443, 8443, and
 10000. Because 443 and 8443 are already assigned on this host, this project will
 use port 10000.
 
-After OAuth is complete, the intended public endpoint will look like:
+The public endpoints will be:
 
 ```text
 https://pop-os.<tailnet>.ts.net:10000/mcp
+https://pop-os.<tailnet>.ts.net:10000/
 ```
 
 The eventual activation command will proxy the public port to the loopback-only
@@ -117,14 +149,14 @@ container:
 sudo tailscale funnel --bg --https=10000 http://127.0.0.1:8000
 ```
 
-Before running it, set the exact public host in `.env`:
+Restart only after the database and Auth checks pass. Then verify:
 
-```dotenv
-MCP_PUBLIC_HOST=pop-os.<tailnet>.ts.net:10000
-```
-
-Then restart the container. The final command and URL must be verified against
-the installed Tailscale version before activation.
+- unauthenticated `/mcp` returns an OAuth challenge
+- `/.well-known/oauth-protected-resource/mcp` advertises Supabase Auth
+- dashboard login rejects any non-owner
+- setting a goal and logging an entry survive a container restart
+- changing 150 g to 200 g recalculates from immutable label facts
+- ChatGPT presents the explicit allow/deny consent page
 
 References:
 

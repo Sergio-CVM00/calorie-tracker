@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calorie Tracker</title>
+    <link rel="stylesheet" href="/static/dashboard.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header>
+        <div><p class="eyebrow">Today · ${date}</p><h1>Calorie Tracker</h1></div>
+        <form action="/logout" method="post"><input type="hidden" name="csrf_token" value="${csrf_token}"><button type="submit">Sign out</button></form>
+      </header>
+      <section class="totals" aria-label="Daily totals">
+        <div><span>Goal</span><strong>${goal}</strong></div>
+        <div><span>Logged</span><strong>${total}</strong></div>
+        <div><span>Remaining</span><strong>${remaining}</strong></div>
+      </section>
+      <section class="macros" aria-label="Macro progress">${macros}</section>
+      <section><h2>Food log</h2><ul class="entries">${entries}</ul></section>
+    </main>
+  </body>
+</html>
