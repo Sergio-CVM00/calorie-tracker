@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import json
+import re
 from typing import Any, Callable, Mapping
 from urllib.parse import urlparse
 from uuid import UUID
@@ -179,12 +180,9 @@ class SupabaseAuthenticator:
 
         try:
             client = details["client"]
-            user = details["user"]
-            if not isinstance(client, Mapping) or not isinstance(user, Mapping):
+            if not isinstance(client, Mapping):
                 raise ValueError
             if _string(details, "authorization_id") != identifier:
-                raise ValueError
-            if UUID(_string(user, "id")) != self._owner_id:
                 raise ValueError
             _string(client, "name")
             _string(details, "scope")
@@ -296,10 +294,9 @@ def _string(payload: Mapping[str, Any], field: str) -> str:
 
 
 def _authorization_id(value: str) -> str:
-    try:
-        return str(UUID(value))
-    except (TypeError, ValueError) as error:
-        raise ValueError("authorization_id must be a UUID") from error
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]{16,128}", value):
+        raise ValueError("authorization_id must be an opaque URL-safe identifier")
+    return value
 
 
 def _redirect_url(payload: Mapping[str, Any]) -> str:

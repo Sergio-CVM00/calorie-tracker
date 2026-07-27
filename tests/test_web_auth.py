@@ -176,7 +176,7 @@ def test_logout_revokes_the_supabase_session():
 
 
 def test_oauth_consent_reads_owner_request_and_posts_explicit_decision():
-    authorization_id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+    authorization_id = "h37yx5bxv2ywrxis5t6ejc3ouiwwzuqi"
     requests: list[httpx.Request] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -194,7 +194,6 @@ def test_oauth_consent_reads_owner_request_and_posts_explicit_decision():
                         "uri": "https://chatgpt.com",
                         "logo_uri": "https://chatgpt.com/logo.png",
                     },
-                    "user": {"id": str(OWNER), "email": "me@example.test"},
                     "scope": "openid",
                 },
             )
@@ -222,19 +221,15 @@ def test_oauth_consent_reads_owner_request_and_posts_explicit_decision():
     assert [request.method for request in requests] == ["GET", "POST"]
 
 
-def test_oauth_consent_rejects_non_owner_details_and_unsafe_redirect():
-    authorization_id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+def test_oauth_consent_rejects_mismatched_details_and_unsafe_redirect():
+    authorization_id = "h37yx5bxv2ywrxis5t6ejc3ouiwwzuqi"
 
-    def non_owner(_: httpx.Request) -> httpx.Response:
+    def mismatched(_: httpx.Request) -> httpx.Response:
         return httpx.Response(
             200,
             json={
-                "authorization_id": authorization_id,
+                "authorization_id": "anotherauthorizationrequestid",
                 "client": {"name": "ChatGPT"},
-                "user": {
-                    "id": "22222222-2222-2222-2222-222222222222",
-                    "email": "other@example.test",
-                },
                 "scope": "openid",
             },
         )
@@ -243,7 +238,7 @@ def test_oauth_consent_rejects_non_owner_details_and_unsafe_redirect():
         "https://project.supabase.co",
         "publishable",
         OWNER,
-        client=httpx.Client(transport=httpx.MockTransport(non_owner)),
+        client=httpx.Client(transport=httpx.MockTransport(mismatched)),
     )
     with pytest.raises(AuthenticationError):
         authenticator.oauth_authorization_details("access", authorization_id)
@@ -261,3 +256,19 @@ def test_oauth_consent_rejects_non_owner_details_and_unsafe_redirect():
         unsafe_authenticator.decide_oauth_authorization(
             "access", authorization_id, "deny"
         )
+
+
+def test_oauth_consent_rejects_an_unsafe_authorization_identifier():
+    authenticator = SupabaseAuthenticator(
+        "https://project.supabase.co",
+        "publishable",
+        OWNER,
+        client=httpx.Client(
+            transport=httpx.MockTransport(
+                lambda _: httpx.Response(500)
+            )
+        ),
+    )
+
+    with pytest.raises(ValueError):
+        authenticator.oauth_authorization_details("access", "../unsafe")

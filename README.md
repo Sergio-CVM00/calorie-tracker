@@ -22,35 +22,35 @@ ChatGPT
 The verified conversation logged a 350 kcal sandwich, added a 105 kcal banana,
 and correctly returned a total of 455 kcal.
 
-On 27 July 2026, the Docker deployment was also verified on the target Pop!_OS
-mini PC. The container started successfully, reported healthy, and returned
-HTTP 200 from its loopback-only `/health` endpoint.
+On 27 July 2026, the durable personal MVP was verified end to end:
 
-The Supabase foundation is also live on the free plan. Phase 2 now includes the
-owner-scoped domain and repository code, exact quantity recalculation, OAuth
-token verification, a server-rendered dashboard, and an explicit OAuth consent
-screen. The additive Phase 2 migration and production security settings still
-need to be applied before switching the mini PC from memory mode.
+```text
+ChatGPT web
+  -> OAuth-authenticated MCP over Tailscale Funnel
+  -> Docker container on the Pop!_OS mini PC
+  -> owner-scoped Supabase Postgres rows protected by RLS
+  -> the same data in the web dashboard
+```
+
+The real verification set a 2,200 kcal goal, logged sourced bread nutrition,
+changed the quantity from 150 g to 200 g, recalculated it to 532 kcal, survived
+a container restart, and was then read correctly by ChatGPT as 532 kcal logged
+and 1,668 kcal remaining.
 
 ## Current status
 
-Phase 1 is complete:
+The personal MVP is live:
 
 - ChatGPT discovers the MCP server.
-- ChatGPT selects tools from natural-language requests.
-- Tools receive typed arguments and return structured results.
-- Entries can be created, read, and cleared.
+- ChatGPT connects through Supabase OAuth as the single configured owner.
+- Goals and food entries persist in Supabase Postgres with owner-only RLS.
+- Entries can be created, read, quantity-corrected, and explicitly deleted.
+- Quantity changes recalculate from immutable source-label facts.
+- The authenticated dashboard shows the same daily goal and food log.
+- Docker runs the app on the mini PC and Tailscale Funnel exposes HTTPS on port
+  10000 without changing the host's existing Serve routes.
 - Destructive and read-only actions advertise accurate MCP safety annotations.
-- Unit tests and MCP Inspector validation pass.
-- The hardened, loopback-only Docker Compose bundle runs successfully on the
-  target mini PC.
-- The initial Supabase schema is applied and versioned under
-  `supabase/migrations/`.
-
-The deployed mini-PC process still deliberately uses memory mode. Restarting
-that process deletes its fake test log. The code fails closed when Supabase mode
-is selected without a complete owner, HTTPS, and encrypted-session
-configuration.
+- All automated tests and the real ChatGPT web E2E pass.
 
 ## Product direction
 
@@ -88,7 +88,7 @@ See:
 - [Development guide](docs/DEVELOPMENT.md)
 - [Mini PC deployment](docs/DEPLOYMENT.md)
 
-## Run the proof of concept
+## Run locally
 
 Requirements:
 
@@ -124,7 +124,7 @@ Choose `Streamable HTTP` and connect to `http://localhost:8000/mcp`.
 
 ## Run with Docker
 
-The deployment bundle exposes the POC only on the host's loopback interface:
+The container binds the Python service to the host's loopback interface:
 
 ```bash
 cp .env.example .env
@@ -132,22 +132,17 @@ docker compose up --build -d
 curl http://127.0.0.1:8000/health
 ```
 
-Do not enable the public Tailscale Funnel while the deployed process still uses
-memory mode. Apply and verify the Phase 2 security checklist in the
-[deployment guide](docs/DEPLOYMENT.md) first.
+Memory mode remains available only for disposable local development. Follow the
+[deployment guide](docs/DEPLOYMENT.md) before exposing any new deployment.
 
 For the complete temporary-tunnel and ChatGPT developer-mode procedure, see the
 [development guide](docs/DEVELOPMENT.md).
 
 ## Safety
 
-Do not use the current POC for real health information:
-
-- It has no authentication.
-- A temporary tunnel URL effectively acts as its credential.
-- The in-memory store is not durable.
-- It accepts calories supplied by the user; it does not yet validate nutrition.
-- This project is a tracking tool, not medical or dietary advice.
+This is a personal tracking tool, not medical or dietary advice. Keep nutrition
+facts attributable to a real label or named source, keep Supabase secrets out of
+Git, and never replace the publishable key with a service-role key.
 
 ## License
 

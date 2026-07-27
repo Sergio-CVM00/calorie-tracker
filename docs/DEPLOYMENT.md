@@ -4,17 +4,19 @@ The target host is a Pop!_OS 24.04 mini PC with Docker Engine, Docker Compose,
 and Tailscale already installed. The repository is cloned at
 `~/calorie-tracker`.
 
-## Verified host
+## Verified live deployment
 
-The local-only deployment was verified on 27 July 2026:
+The complete personal deployment was verified on 27 July 2026:
 
 - image `calorie-tracker:local` built successfully
-- container `calorie-tracker-app-1` started successfully
-- Docker health status was `healthy`
-- `GET http://127.0.0.1:8000/health` returned HTTP 200
-- response was `{"status":"ok","storage":"memory"}`
-
-No Funnel or public application route was enabled.
+- container `calorie-tracker-app-1` is healthy and restart-enabled
+- `GET http://127.0.0.1:8000/health` returns
+  `{"status":"ok","storage":"supabase"}`
+- Tailscale Funnel publishes only port 10000 to the loopback container
+- the host's existing tailnet-only routes on 443 and 8443 were preserved
+- the public MCP endpoint requires OAuth and advertises the correct protected
+  resource metadata
+- ChatGPT is connected as `sergiodev00@gmail.com` through Supabase OAuth
 
 ## Supabase foundation
 
@@ -35,18 +37,38 @@ A read-only post-migration check confirmed that both tables have row level
 security enabled and exactly one owner policy each. No API secret is stored in
 Git.
 
-The repository now contains the Phase 2 application, repository, dashboard, and
-OAuth code plus the additive migration at
-`supabase/migrations/20260727070000_phase2_food_entries_integrity.sql`. The
-running mini-PC container still reports `"storage":"memory"` until that
-migration and the settings below are applied and verified.
+The additive integrity migration at
+`supabase/migrations/20260727070000_phase2_food_entries_integrity.sql` is also
+applied. Public and anonymous signup are disabled, dynamic OAuth client
+registration is enabled, and the project uses only its publishable key in the
+application.
+
+## Verified E2E evidence
+
+The real test used the live mini-PC process and Supabase database:
+
+- goal: 2,200 kcal, 160 g protein, 220 g carbohydrates, 70 g fat
+- entry: 200 g white bread
+- source basis: FatSecret España, per 100 g
+- calculated result: 532 kcal
+- remaining result: 1,668 kcal
+- the goal and entry remained after recreating the container
+- an unauthenticated publishable-key query returned no owner rows
+- the dashboard displayed the same values
+- ChatGPT web called `get_daily_status` and returned the exact goal, logged,
+  remaining, and 200 g quantity values
+
+The ChatGPT verification conversation is:
+
+```text
+https://chatgpt.com/c/6a6703a5-86e0-83eb-ad8e-92b4282afee3
+```
 
 ## Current safety boundary
 
-Memory mode is an unauthenticated proof of concept. Supabase mode fails at
-startup unless all owner, HTTPS, and encrypted-session settings exist. Do
-**not** enable Funnel until the migration, owner login, OAuth server, and RLS
-checks have all passed.
+Supabase mode fails at startup unless all owner, HTTPS, and encrypted-session
+settings exist. Memory mode is still an unauthenticated development mode and
+must not be exposed publicly.
 
 The mini PC already uses Tailscale Serve on ports 443 and 8443. Do not replace,
 reset, or modify those routes for this project.
@@ -135,21 +157,21 @@ Tailscale Funnel provides public HTTPS and supports only ports 443, 8443, and
 10000. Because 443 and 8443 are already assigned on this host, this project will
 use port 10000.
 
-The public endpoints will be:
+The verified public endpoints are:
 
 ```text
 https://pop-os.<tailnet>.ts.net:10000/mcp
 https://pop-os.<tailnet>.ts.net:10000/
 ```
 
-The eventual activation command will proxy the public port to the loopback-only
-container:
+The activation command proxies the public port to the loopback-only container:
 
 ```bash
 sudo tailscale funnel --bg --https=10000 http://127.0.0.1:8000
 ```
 
-Restart only after the database and Auth checks pass. Then verify:
+For a fresh deployment, enable this only after the database and Auth checks
+pass. Then verify:
 
 - unauthenticated `/mcp` returns an OAuth challenge
 - `/.well-known/oauth-protected-resource/mcp` advertises Supabase Auth
@@ -158,8 +180,12 @@ Restart only after the database and Auth checks pass. Then verify:
 - changing 150 g to 200 g recalculates from immutable label facts
 - ChatGPT presents the explicit allow/deny consent page
 
+Supabase authorization IDs are opaque URL-safe values, not UUIDs. Do not
+coerce them before calling the authorization-details or consent endpoints.
+
 References:
 
 - [OpenAI: deploy an MCP endpoint](https://developers.openai.com/plugins/build/mcp-server#deploy-the-endpoint)
+- [Supabase OAuth server flow](https://supabase.com/docs/guides/auth/oauth-server/oauth-flows)
 - [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel)
 - [Tailscale Funnel CLI](https://tailscale.com/docs/reference/tailscale-cli/funnel)

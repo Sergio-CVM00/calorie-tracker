@@ -184,7 +184,7 @@ def test_delete_requires_explicit_button_confirmation():
 
 def test_oauth_consent_requires_login_then_explicit_csrf_protected_decision():
     client, _, _ = build_client()
-    authorization_id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+    authorization_id = "h37yx5bxv2ywrxis5t6ejc3ouiwwzuqi"
 
     anonymous = client.get(
         f"/oauth/consent?authorization_id={authorization_id}",
