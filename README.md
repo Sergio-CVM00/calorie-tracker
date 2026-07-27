@@ -63,6 +63,14 @@ but also gives you a small service to maintain. It is an upgrade path for
 people who have outgrown a prompt, not a requirement for tracking calories
 with ChatGPT.
 
+## What daily use looks like
+
+After the one-time setup, you use the regular ChatGPT app on your phone or
+computer. There is no Codex, terminal, or configuration in the daily workflow:
+just describe what you ate or ask what fits your remaining macros.
+
+![Everyday Calories Tracker flow: chat normally, save the entry, and see the same diary](docs/assets/calories-tracker-daily-use.png)
+
 ## 1. What do I need?
 
 | Requirement | Why |
